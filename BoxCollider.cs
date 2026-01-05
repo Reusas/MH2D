@@ -6,6 +6,9 @@ class BoxCollider
     public float xPos,yPos;
     public float width,height;
     public float xOffset,yOffset;
+
+    bool isColliding = false;
+    BoxCollider otherCol;
     public BoxCollider(Object _parent,float _width,float _height,float _xOffset,float _yOffset)
     {
 
@@ -37,10 +40,24 @@ class BoxCollider
     {
         if(this.xPos + this.width > o.xPos && this.xPos < o.xPos + o.width && this.yPos + this.height > o.yPos && this.yPos < o.yPos + o.height)
         {
-            Console.WriteLine($"{this.xPos} + {this.width} > {o.xPos}");
             this.parent.CollisionResolve(o.parent);
+            isColliding = true;
+            otherCol = o;
             o.parent.CollisionResolve(this.parent);
+            o.isColliding = true;
+            o.otherCol = this;
         }
+        else
+        {
+            if(otherCol == o && isColliding)
+            {
+                otherCol.parent.OnCollisionExit();
+                isColliding = false;
+                otherCol.isColliding = false;
+                parent.OnCollisionExit();
+            }
+        }
+
     }
 
 

@@ -14,19 +14,24 @@ class Obstacle : Object
         yPos = _yPos;
         width =_width;
         height = _height;
-
-        hitBox = new BoxCollider(this,width,height,0,0);
-        hitBox.Update(xPos,yPos);
-    }
-    public void Show()
-    {
         RectangleShape r = new RectangleShape();
         r.FillColor = Color.Black;
         r.Size = new Vector2f(width,height);
         r.Position = new Vector2f(xPos,yPos);
-        window.Draw(r);
-        hitBox.Show(window);
 
+        transformable = r;
+        drawable = r;
+
+        hitBox = new BoxCollider(this,width,height,0,0);
+        hitBox.Update(xPos,yPos);
+    }
+    public override void Update()
+    {
+        Show(window);
+    }
+    public override void Show(RenderWindow w)
+    {
+        base.Show(w);
     }
 
     public override void CollisionResolve(Object o)

@@ -8,6 +8,7 @@ class Game
     RenderWindow window;
 
     List<BoxCollider> gameColliders;
+    List<Object> gameObjects;
     public Game()
     {
         gameView = new View();
@@ -19,41 +20,34 @@ class Game
         window.SetView(gameView);
         
         gameColliders =  new List<BoxCollider>();
+        gameObjects = new List<Object>();
+
+        CreateGameObjects();
         
 
         
         
     }
 
+
+
     public void Run()
     {
         // Create window
 
         window.Closed += (_, _) => window.Close();
-
-        Player player = new Player(window);
-        
-
-        gameColliders.Add(player.hitBox);
-
-
-        Obstacle obstacle = new Obstacle(window,700,350,100,100);
-
-        gameColliders.Add(obstacle.hitBox);
-        
-
+        //Game Loop
         while (window.IsOpen)
         {
             window.DispatchEvents();
             window.Clear(new Color(105,105,105,255));
-
-
-
-            player.Move();
             checkCollisions();
-            obstacle.Show();
+            foreach(Object o in gameObjects)
+            {
+                o.Update();
+            }
+
             
-            player.Show();
 
             window.Display();
         }
@@ -74,5 +68,36 @@ class Game
         }
     }
 
+    void CreateGameObjects()
+    {
+        Player player = new Player(window);
+        gameColliders.Add(player.hitBox);
+        gameObjects.Add(player);
+        player.isVisible = true;
 
+
+        //Obstacle obstacle = new Obstacle(window,700,350,100,1000);
+       // gameColliders.Add(obstacle.hitBox);
+        //gameObjects.Add(obstacle);
+       // obstacle.isVisible = true;
+
+        Enemy enemy = new Enemy(window,900,350);
+        enemy.player = player;
+        gameColliders.Add(enemy.hitBox);
+        gameObjects.Add(enemy);
+        
+
+        PatrolPoint pp = new PatrolPoint(window,1100,350);
+        gameObjects.Add(pp);
+        pp.Visible = true;
+        enemy.pp = pp;
+        enemy.originalpp = pp;
+        enemy.gameObjects = gameObjects;
+
+        Shadow shadow = new Shadow(window,500,500,100);
+        gameColliders.Add(shadow.hitBox);
+        gameObjects.Add(shadow);
+        shadow.player = player;
+        
+    }
 }
