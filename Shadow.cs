@@ -8,7 +8,7 @@ class Shadow : Object
 
     public Player player;
 
-    bool isInShadow = false;
+    
 
     public Shadow(RenderWindow _window,float _xPos,float _yPos,float radius)
     {

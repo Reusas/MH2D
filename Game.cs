@@ -85,6 +85,11 @@ class Game
         enemy.player = player;
         gameColliders.Add(enemy.hitBox);
         gameObjects.Add(enemy);
+
+                Enemy enemy2 = new Enemy(window,300,650);
+        enemy2.player = player;
+        gameColliders.Add(enemy2.hitBox);
+        gameObjects.Add(enemy2);
         
 
         PatrolPoint pp = new PatrolPoint(window,1100,350);
@@ -93,6 +98,13 @@ class Game
         enemy.pp = pp;
         enemy.originalpp = pp;
         enemy.gameObjects = gameObjects;
+
+        PatrolPoint pp2 = new PatrolPoint(window,1100,350);
+        gameObjects.Add(pp);
+        pp2.Visible = true;
+        enemy2.pp = pp2;
+        enemy2.originalpp = pp2;
+        enemy2.gameObjects = gameObjects;
 
         Shadow shadow = new Shadow(window,500,500,100);
         gameColliders.Add(shadow.hitBox);

@@ -13,6 +13,7 @@ class Enemy : Object
         Chase
     }
 
+    float executableRange = 12000;
     float patrolWaitTimer =5;
     float currentTime;
     float timeWhenToReset;
@@ -36,12 +37,19 @@ class Enemy : Object
     float finalRotation;
     float currentRotation;
 
+    float executionAngle =30;
+
     public Object pp;
     float moveSpeed;
 
     VisionCone vision;
     public List<Object> gameObjects;
     public Player player;
+    public bool canExecute = false;
+    CircleShape executableCircle;
+
+    float executableCircleRadius = 50;
+    bool isDead = false;
 
     public Enemy(RenderWindow _window,float _xPos,float _yPos)
     {
@@ -66,13 +74,29 @@ class Enemy : Object
         hitBox.Update(xPos,yPos);
         transformable = playerSprite;
         drawable = playerSprite;
+
+        executableCircle = new CircleShape();
+        executableCircle.OutlineColor = SFML.Graphics.Color.Red;
+        executableCircle.OutlineThickness = 10;
+        executableCircle.FillColor = new SFML.Graphics.Color(0,0,0,0);
+
+        executableCircle.Radius = executableCircleRadius;
     }
 
     public override void Update()
     {
-        Console.WriteLine($"{pp.xPos}: {pp.yPos}");
+        if(!isDead)
+        {
+                    canExecute = isExecutable();
+
+        if(canExecute)
+        {
+            showExecutable();
+        }
         Show(window);
         Patrol();
+        }
+
 
     }
 
@@ -135,7 +159,7 @@ class Enemy : Object
                     // turn around quicker if u hear noise
 
                     timeWhenToReset = currentTime + patrolWaitTimer /2;
-                    susTimer = currentTime +1;
+                    susTimer = currentTime +.5f;
                     pp = new PatrolPoint(window,player.xPos,player.yPos);
                 }
                 else
@@ -291,5 +315,64 @@ class Enemy : Object
             xPos = prevXpos;
             yPos = prevYpos;
         }
+    }
+
+    public bool isExecutable()
+    {
+        float distance = MathF.Pow(xPos - player.xPos,2) + MathF.Pow(yPos - player.yPos,2);
+        if(distance<executableRange)
+        {
+            // Is Close enough for execution
+
+                Vector2f pointPos = new Vector2f(player.xPos,player.yPos);
+                Vector2f dir = pointPos - new Vector2f(xPos,yPos);
+                
+                float newRotation = MathF.Atan2(dir.Y,dir.X) * 180f / MathF.PI;
+
+                float diff = newRotation - playerSprite.Rotation;
+                
+                while (diff > 180f) diff -= 360f;
+                while (diff < -180f) diff += 360f;
+                float behindDiff = MathF.Abs(MathF.Abs(diff) - 180f);
+
+                if (behindDiff < executionAngle)
+                {
+                    diff = player.playerSprite.Rotation - playerSprite.Rotation;
+                    while (diff > 180f) diff -= 360f;
+                    while (diff < -180f) diff += 360f;
+                    diff = MathF.Abs(diff);
+
+                    
+                    if(diff < executionAngle)
+                    {
+                        player.enemyToExecute = this;
+                        return true;
+                    }
+
+                }
+                
+
+                
+
+                
+                
+                
+        }
+        return false;
+        
+    }
+
+
+    void showExecutable()
+    {
+        executableCircle.Position = new Vector2f(xPos - executableCircleRadius,yPos - executableCircleRadius);
+        window.Draw(executableCircle);
+        Console.WriteLine("Test");
+    }
+
+    public void Execute()
+    {
+        isDead = true;
+        playerSprite.Color = SFML.Graphics.Color.Transparent;
     }
 }

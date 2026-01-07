@@ -22,7 +22,7 @@ class Player : Object
     private RenderWindow window;
 
     Texture playerTexture;
-    Sprite playerSprite;
+    public Sprite playerSprite;
 
     View gameView;
     float hitCoolDown =1;
@@ -32,6 +32,7 @@ class Player : Object
     public bool isSeen = false;
 
     Clock clock;
+    public Enemy enemyToExecute;
 
 
     bool mousePress= false;
@@ -82,8 +83,18 @@ class Player : Object
             
             mousePress = false;
         }
+        if(enemyToExecute!=null)
+        {
+            
+            if(mousePress && enemyToExecute.canExecute)
+            {
+                enemyToExecute.Execute();
+            }
+        }
     }
 
+
+    
     public void CameraFollow()
     {
         //Update camera
