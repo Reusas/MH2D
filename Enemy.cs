@@ -13,7 +13,7 @@ class Enemy : Object
         Chase
     }
 
-    float executableRange = 12000;
+    float executableRange = 20000;
     float patrolWaitTimer =5;
     float currentTime;
     float timeWhenToReset;
@@ -50,10 +50,13 @@ class Enemy : Object
 
     float executableCircleRadius = 50;
     bool isDead = false;
+    int damage = 20;
 
-    public Enemy(RenderWindow _window,float _xPos,float _yPos)
+    
+
+    public Enemy(float _xPos,float _yPos,Player _player)
     {
-        
+        player = _player;
         clock = new Clock();
         state = States.Patrol;
         name = "Enemy";
@@ -62,8 +65,8 @@ class Enemy : Object
         moveSpeed = 2;
         originalX = xPos;
         originalY = yPos;
-        window = _window;
-        vision = new VisionCone(window,600,45);
+        window = Game.windowSingleton;
+        vision = new VisionCone(window,600,45,player);
 
         playerTexture = new Texture("Sprites/Player.png");
         playerSprite = new Sprite(playerTexture);
@@ -81,19 +84,21 @@ class Enemy : Object
         executableCircle.FillColor = new SFML.Graphics.Color(0,0,0,0);
 
         executableCircle.Radius = executableCircleRadius;
+
+        Game.gameColliders.Add(hitBox);
     }
 
     public override void Update()
     {
         if(!isDead)
         {
-                    canExecute = isExecutable();
+            canExecute = isExecutable();
 
         if(canExecute)
         {
             showExecutable();
         }
-        Show(window);
+        Show();
         Patrol();
         }
 
@@ -135,8 +140,8 @@ class Enemy : Object
         prevXpos = xPos;
         prevYpos = yPos;
 
-
         bool seesPlayer = vision.checkVision(xPos,yPos,playerSprite.Rotation,gameObjects);
+        
 
         if(seesPlayer)
         {
@@ -160,7 +165,7 @@ class Enemy : Object
 
                     timeWhenToReset = currentTime + patrolWaitTimer /2;
                     susTimer = currentTime +.5f;
-                    pp = new PatrolPoint(window,player.xPos,player.yPos);
+                    pp = new PatrolPoint(player.xPos,player.yPos);
                 }
                 else
                 {
@@ -194,7 +199,7 @@ class Enemy : Object
             {
                 if(!goingBack)
                 {
-                    pp = new PatrolPoint(window,originalX,originalY);
+                    pp = new PatrolPoint(originalX,originalY);
                     goingBack = true;
                     decreaseSuspicion();
                 }
@@ -239,7 +244,7 @@ class Enemy : Object
             {
             if(t<1)
             {
-                Console.WriteLine(t);
+                
                 t+=0.01f;
                 
                 playerSprite.Rotation = currentRotation + (finalRotation - currentRotation) * t;
@@ -270,6 +275,7 @@ class Enemy : Object
             else
             {
                 player.isSeen = false;
+                
                 increaseSuspicion();
                 Object lastPos = new Object();
                 lastPos.xPos = lastKnownPosition.X;
@@ -300,20 +306,24 @@ class Enemy : Object
         vision.coneColor = SFML.Graphics.Color.Yellow;
         isSuspicious = false;
     }
-    public override void Show(RenderWindow w)
+    public override void Show()
     {
-        base.Show(w);
-        hitBox.Show(w);
+        base.Show();
+        hitBox.Show();
     }
 
     public override void CollisionResolve(Object o)
     {
 
-        if(o.name =="Obstacle")
+        if(o.name =="Obstacle" || o.name == "Player")
         {
         
             xPos = prevXpos;
             yPos = prevYpos;
+        }
+        if(o.name=="Player")
+        {
+            player.getHit(damage);
         }
     }
 
@@ -367,7 +377,7 @@ class Enemy : Object
     {
         executableCircle.Position = new Vector2f(xPos - executableCircleRadius,yPos - executableCircleRadius);
         window.Draw(executableCircle);
-        Console.WriteLine("Test");
+        
     }
 
     public void Execute()

@@ -15,26 +15,26 @@ class Object
     public Drawable drawable;
 
 
+    public virtual void Show()
+    {
+        transformable.Position =new Vector2f(xPos,yPos);
+        Game.windowSingleton.Draw(drawable);
 
+    }
     public virtual void CollisionResolve(Object o)
     {
-        Console.WriteLine("Collided");
+        
     }
 
     public virtual void OnCollisionExit()
     {
-        Console.WriteLine($"{name}:Exiting collision");
+        
     }
     public virtual void Update()
     {
         
     }
 
-    public virtual void Show(RenderWindow w)
-    {
-        transformable.Position =new Vector2f(xPos,yPos);
-        w.Draw(drawable);
 
-    }
 
 }

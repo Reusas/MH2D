@@ -1,16 +1,15 @@
-using System.Numerics;
-using System.Runtime.CompilerServices;
 using SFML.Graphics;
 using SFML.System;
 using SFML.Window;
 
 class Player : Object
 {
+    UI UI;
+    bool isDead = false;
     Vector2f direction;
     float prevXpos;
     float prevYpos;
     public BoxCollider hitBox;
-    private bool isSprinting = false;
     private int moveSpeed =1;
     private int walkSpeed =2;
     private int sprintSpeed =6;
@@ -24,25 +23,42 @@ class Player : Object
     Texture playerTexture;
     public Sprite playerSprite;
 
-    View gameView;
     float hitCoolDown =1;
     float currentTime;
     float timeWhenToReset;
     bool canHit = true;
     public bool isSeen = false;
 
+    // Really this is ticks not frames window FPS is capped at 60 code runs indepentendly
+    int iFrames=60;
+
+    int framesPassedSinceHit=0;
+    bool isHit = false;
+
+    public int maxHealth = 100;
+    public int health;
+
+    public float maxStamina = 100;
+    public float stamina;
+    public float staminaDecay =.2f;
+
+    public int outOfStaminaCoolDown =5;
+    bool outOfStamina = false;
+    float staminaResetTime;
+
     Clock clock;
     public Enemy enemyToExecute;
 
 
     bool mousePress= false;
-    public Player(RenderWindow Window)
+    public Player()
     {
+        health = maxHealth;
+        stamina = maxStamina;
         clock = new Clock();
         direction = new Vector2f(0,0);
         name = "Player";
-        window = Window;
-        gameView= window.GetView();
+        window = Game.windowSingleton;
         xPos = window.Size.X / 2;
         yPos = window.Size.Y / 2;
         playerTexture = new Texture("Sprites/Player.png");
@@ -54,19 +70,23 @@ class Player : Object
 
         transformable = playerSprite;
         drawable = playerSprite;
+
+        Game.gameColliders.Add(hitBox);
     }
-    public override void Show(RenderWindow w)
+    public override void Show()
     {
-        base.Show(w);
+        base.Show();
        // hitBox.Show(w);
     }
 
     public override void Update()
     {
-        
+        if(isDead)
+        {
+            return;
+        }
         Move();
-        Show(window);
-        CameraFollow();
+        Show();
 
         
         if(Mouse.IsButtonPressed(Mouse.Button.Left) && mousePress == false)
@@ -95,27 +115,24 @@ class Player : Object
 
 
     
-    public void CameraFollow()
-    {
-        //Update camera
-        gameView.Center = new Vector2f(xPos,yPos);
-        window.SetView(gameView);
-    }
+
     public void Move()
     {
         prevXpos = xPos;
         prevYpos = yPos;
         
 
-
-
+        UI.UISingleton.UpdateStaminaBar(maxStamina,stamina);
+        
 
         
         // walking
-        if(Keyboard.IsKeyPressed(Keyboard.Key.LShift))
+        if(Keyboard.IsKeyPressed(Keyboard.Key.LShift) && stamina>0)
         {
-            isSprinting = true;
+            
             moveSpeed = sprintSpeed;
+            stamina-=staminaDecay;
+            
             if(direction.X !=0|| direction.Y !=0)
             {
             CircleShape shape = new CircleShape(sprintNoiseRadius);
@@ -128,13 +145,42 @@ class Player : Object
             {
                 
                 noiseRadius = 0;
+
+                
             }
         }
         else
         {
-            isSprinting = false;
+            
+            
             moveSpeed = walkSpeed;
             noiseRadius = 0;
+            if(stamina<=0 && !outOfStamina)
+            {
+                Console.WriteLine("oUT OF STAMINA LIL BRO");
+                outOfStamina = true;
+                stamina =0;
+                currentTime = clock.ElapsedTime.AsSeconds();
+                staminaResetTime = currentTime + outOfStaminaCoolDown;
+            }
+            
+            if(stamina<maxStamina && !outOfStamina)
+            {
+                stamina +=staminaDecay;
+                
+                    
+            }
+
+            if(outOfStamina)
+            {
+                currentTime = clock.ElapsedTime.AsSeconds();
+                if(currentTime>= staminaResetTime)
+                {
+                    outOfStamina = false;
+                    stamina =5;
+                }
+                    
+            }
         }
         if(Keyboard.IsKeyPressed(Keyboard.Key.A))
         {
@@ -194,14 +240,46 @@ class Player : Object
     public override void CollisionResolve(Object o)
     {
 
-        if(o.name =="Obstacle")
+        if(o.name =="Obstacle" || o.name=="Enemy")
         {
         
             xPos = prevXpos;
             yPos = prevYpos;
         }
+
     }
 
+    public void getHit(int dmg)
+    {
+        if(!isHit && !isDead)
+        {
+            isHit = true;
+            health -= dmg;
+            UI.UISingleton.UpdateHealthBar(maxHealth,health);
+            framesPassedSinceHit =0;
+
+            if(health <=0)
+            {
+                Die();
+            }
+        }
+        if(isHit)
+        {
+            
+            framesPassedSinceHit++;
+            if(framesPassedSinceHit == iFrames)
+            {
+                isHit = false;
+            }
+        }
+
+        
+    }
+
+    void Die()
+    {
+        isDead = true;
+    }
     void Hit()
     {
         if(canHit)

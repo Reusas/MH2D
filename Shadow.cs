@@ -4,13 +4,12 @@ using SFML.System;
 class Shadow : Object
 {
     public BoxCollider hitBox;
-    RenderWindow window;
 
     public Player player;
 
     
 
-    public Shadow(RenderWindow _window,float _xPos,float _yPos,float radius)
+    public Shadow(float _xPos,float _yPos,float radius)
     {
         name = "Shadow";
         xPos = _xPos;
@@ -18,7 +17,6 @@ class Shadow : Object
         // Using radius for the box collider a bit ghetto but will work
         width = radius *1.25f;
         height = radius *1.25f;
-        window = _window;
         CircleShape shadow = new CircleShape();
         shadow.Position = new Vector2f(xPos,yPos);
         shadow.Radius = radius;
@@ -28,19 +26,21 @@ class Shadow : Object
         transformable = shadow;
         hitBox = new BoxCollider(this,width,height,-50,-30);
         hitBox.Update(xPos,yPos);
+
+        Game.gameColliders.Add(hitBox);
         
         
     }
 
-    public override void Show(RenderWindow w)
+    public override void Show()
     {
-        base.Show(w);
+        base.Show();
         //hitBox.Show(w);
     }
 
     public override void Update()
     {
-        Show(window);
+        Show();
         base.Update();
     }
 

@@ -8,6 +8,8 @@ class BoxCollider
     public float xOffset,yOffset;
 
     bool isColliding = false;
+
+    Vector2f topLeft,topRight,bottomLeft,bottomRight;
     BoxCollider otherCol;
     public BoxCollider(Object _parent,float _width,float _height,float _xOffset,float _yOffset)
     {
@@ -17,9 +19,10 @@ class BoxCollider
         height = _height;
         xOffset = _xOffset;
         yOffset = _yOffset;
+        
     }
 
-    public void Show(RenderWindow window)
+    public void Show()
     {
         RectangleShape r = new RectangleShape();
         r.OutlineColor = Color.Green;
@@ -27,13 +30,19 @@ class BoxCollider
         r.FillColor = Color.Transparent;
         r.Size = new Vector2f(width,height);
         r.Position = new Vector2f(xPos ,yPos);
-        window.Draw(r);
+        Game.windowSingleton.Draw(r);
     }
 
     public void Update(float _xPos,float _yPos)
     {
         xPos = _xPos - xOffset;
         yPos = _yPos  - yOffset;
+
+        topLeft = new Vector2f(xPos,yPos);
+        topRight = new Vector2f(xPos + width,yPos);
+        bottomLeft = new Vector2f(xPos,yPos + height);
+        bottomRight = new Vector2f(xPos + width,yPos + height);
+
     }
 
     public void checkCollisions(BoxCollider o)
